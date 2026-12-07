@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>真緣圈 Circle+｜真誠・零愛心付費牆・極速二選一交友</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ★ 手機上線只需把 Supabase 的 URL 與 anon key 貼進下方兩個單引號內 ★
+    window.CIRCLE_PLUS_CONFIG = {
+      SUPABASE_URL: 'https://pljctfesosnsqwyzsvrd.supabase.co',
+      SUPABASE_ANON_KEY: 'sb_publishable_KyvjP7pax0h6oJl3UZSeZw_-rp7liTi'
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFBF7;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.22s ease-out forwards; }
+    .card-ring-selected {
+      box-shadow: 0 0 0 3px #F43F5E, 0 12px 24px -6px rgba(244, 63, 94, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-rose-100">
+    <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-rose-500 to-orange-400 flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="heart-handshake" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="leading-tight truncate">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base font-extrabold text-slate-900">真緣圈</h1>
+            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-600">Circle+</span>
+          </div>
+          <p class="text-[11px] text-slate-500 truncate">零愛心付費牆・2 輪極速真誠配對</p>
+        </div>
+      </div>
+
+      <div id="header-actions" class="hidden items-center gap-2 shrink-0">
+        <button id="btn-open-filter" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200/70 transition">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span>嚴格篩選</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main id="app-main" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 pt-4 pb-24"></main>
+
+  <!-- Bottom Nav (visible when logged in) -->
+  <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16 px-2">
+      <button type="button" data-tab="match" class="nav-btn flex flex-col items-center justify-center gap-1 text-rose-600 font-semibold">
+        <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <span class="text-[11px]">今日圈選</span>
+      </button>
+      <button type="button" data-tab="tracker" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500">
+        <div class="relative">
+          <i data-lucide="radar" class="w-5 h-5"></i>
+          <span id="nav-incoming-badge" class="hidden absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </div>
+        <span class="text-[11px]">進度追蹤</span>
+      </button>
+      <button type="button" data-tab="chat" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500">
+        <i data-lucide="message-circle-heart" class="w-5 h-5"></i>
+        <span class="text-[11px]">免費聊天</span>
+      </button>
+      <button type="button" data-tab="profile" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500">
+        <i data-lucide="user-round-cog" class="w-5 h-5"></i>
+        <span class="text-[11px]">我的檔案</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast & Modal -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-md"></div>
+  <div id="modal-root" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-card" class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] overflow-y-auto shadow-2xl animate-pop"></div>
+  </div>
+
+  <script>
+    const ALL_INTERESTS = [
+      '手沖咖啡', '海邊散步', '底片攝影', '爬山健行', '貓派', '狗派',
+      '獨立樂團', '老宅探店', '慢跑運動', '露營野炊', '看電影', '下廚料理',
+      '甜點控', '單車旅遊', '看展覽', '閱讀'
+    ];
+    const CITIES = ['台北市', '新北市', '桃園市', '台中市', '台南市', '高雄市', '新竹市', '彰化縣', '屏東縣', '宜蘭縣', '花蓮縣'];
+
+    const cfg = window.CIRCLE_PLUS_CONFIG || {};
+    const isConfigured = Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
+    const sb = isConfigured ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+
+    const state = {
+      user: null,
+      myProfile: null,
+      activeTab: 'match',
+      authMode: 'login', // login | signup
+      filters: { gender: 'all', city: 'all', minAge: 20, maxAge: 45, active72hOnly: true, gpsOnly: false },
+      confirmBeforePick: true,
+      freeDoublePicksLeft: 2,
+      pool: [],
+      pairIndex: 0,
+      history: [],
+      shortlist: [],
+      stage: 1,
+      stage2Index: 0,
+      pendingConfirmId: null,
+      sentPicks: [],
+      incomingPicks: [],
+      matches: [],
+      activeMatchId: null,
+      messages: [],
+      realtimeChannel: null
+    };
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = { info: 'bg-slate-900', success: 'bg-emerald-600', rose: 'bg-rose-600', error: 'bg-red-600' };
+      el.className = `${cls[type] || cls.info} text-white px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-lg animate-pop`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.remove(); }, 2800);
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-card').innerHTML = html;
+      document.getElementById('modal-root').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeModal() {
+      document.getElementById('modal-root').classList.add('hidden');
+    }
+    document.getElementById('modal-root').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-root') closeModal();
+    });
+
+    function formatActiveAgo(iso) {
+      if (!iso) return '近期上線';
+      const mins = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+      if (mins <= 5) return '剛剛在線';
+      if (mins < 60) return `${mins} 分鐘前`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs} 小時前`;
+      return `${Math.floor(hrs / 24)} 天前`;
+    }
+
+    function calcCompat(p) {
+      const mine = (state.myProfile && state.myProfile.interests) || [];
+      const theirs = p.interests || [];
+      const overlap = theirs.filter(t => mine.includes(t)).length;
+      const sameCity = state.myProfile && p.city === state.myProfile.city ? 8 : 0;
+      return Math.min(99, 68 + overlap * 9 + sameCity);
+    }
+
+    function avatarHtml(profile, sizeClass = 'w-full h-full') {
+      if (profile && profile.avatar_url) {
+        return `<img src="${esc(profile.avatar_url)}" alt="${esc(profile.name)}" class="${sizeClass} object-cover" />`;
+      }
+      const ch = ((profile && profile.name) || '友').slice(0, 1);
+      return `<div class="${sizeClass} bg-gradient-to-br from-rose-100 to-orange-100 text-rose-600 font-extrabold flex items-center justify-center text-2xl">${esc(ch)}</div>`;
+    }
+
+    // =========================================================
+    // DATA LOADERS (REAL SUPABASE)
+    // =========================================================
+    async function touchHeartbeat() {
+      if (!sb || !state.user) return;
+      await sb.from('profiles').update({ last_active_at: new Date().toISOString() }).eq('id', state.user.id);
+    }
+
+    async function loadUserAndData() {
+      const { data: { user } } = await sb.auth.getUser();
+      state.user = user;
+      if (!user) {
+        render();
+        return;
+      }
+
+      const { data: prof } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      state.myProfile = prof;
+
+      if (prof) {
+        await touchHeartbeat();
+        await Promise.all([loadPool(), loadTracker(), loadMatches()]);
+      }
+      render();
+    }
+
+    async function loadPool() {
+      if (!state.user) return;
+      const { data: mySent } = await sb.from('picks').select('target_id').eq('picker_id', state.user.id);
+      const excludeIds = new Set([state.user.id, ...(mySent || []).map(x => x.target_id)]);
+
+      let q = sb.from('profiles').select('*').gte('age', state.filters.minAge).lte('age', state.filters.maxAge).order('last_active_at', { ascending: false }).limit(40);
+      if (state.filters.gender !== 'all') q = q.eq('gender', state.filters.gender);
+      if (state.filters.city !== 'all') q = q.eq('city', state.filters.city);
+      if (state.filters.gpsOnly) q = q.eq('gps_verified', true);
+      if (state.filters.active72hOnly) {
+        const cutoff = new Date(Date.now() - 72 * 3600 * 1000).toISOString();
+        q = q.gte('last_active_at', cutoff);
+      }
+
+      const { data } = await q;
+      state.pool = (data || []).filter(p => !excludeIds.has(p.id));
+      state.pairIndex = 0;
+      state.stage = 1;
+      state.shortlist = [];
+      state.history = [];
+      state.pendingConfirmId = null;
+    }
+
+    async function loadTracker() {
+      if (!state.user) return;
+      const { data: sent } = await sb
+        .from('picks')
+        .select('*, target:profiles!picks_target_id_fkey(*)')
+        .eq('picker_id', state.user.id)
+        .order('updated_at', { ascending: false });
+
+      const { data: incoming } = await sb
+        .from('picks')
+        .select('*, picker:profiles!picks_picker_id_fkey(*)')
+        .eq('target_id', state.user.id)
+        .eq('status', 'waiting')
+        .order('updated_at', { ascending: false });
+
+      state.sentPicks = sent || [];
+      state.incomingPicks = incoming || [];
+    }
+
+    async function loadMatches() {
+      if (!state.user) return;
+      const { data } = await sb
+        .from('matches')
+        .select('*, a:profiles!matches_user_a_fkey(*), b:profiles!matches_user_b_fkey(*)')
+        .or(`user_a.eq.${state.user.id},user_b.eq.${state.user.id}`)
+        .order('created_at', { ascending: false });
+
+      state.matches = (data || []).map(m => ({
+        ...m,
+        partner: m.user_a === state.user.id ? m.b : m.a
+      }));
+
+      if (state.matches.length > 0 && !state.matches.some(m => m.id === state.activeMatchId)) {
+        state.activeMatchId = state.matches[0].id;
+      }
+      if (state.activeMatchId) {
+        await loadMessages(state.activeMatchId);
+      }
+    }
+
+    async function loadMessages(matchId) {
+      if (!matchId) return;
+      const { data } = await sb
+        .from('messages')
+        .select('*')
+        .eq('match_id', matchId)
+        .order('created_at', { ascending: true });
+      state.messages = data || [];
+
+      if (state.realtimeChannel) {
+        sb.removeChannel(state.realtimeChannel);
+      }
+      state.realtimeChannel = sb
+        .channel('chat-' + matchId)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, (payload) => {
+          if (!state.messages.some(m => m.id === payload.new.id)) {
+            state.messages.push(payload.new);
+            if (state.activeTab === 'chat') render();
+          }
+        })
+        .subscribe();
+    }
+
+    // =========================================================
+    // RENDER ROUTER
+    // =========================================================
+    function render() {
+      const main = document.getElementById('app-main');
+      const nav = document.getElementById('bottom-nav');
+      const hdrAct = document.getElementById('header-actions');
+
+      if (!isConfigured) {
+        nav.classList.add('hidden');
+        hdrAct.classList.add('hidden');
+        main.innerHTML = renderSetupGuide();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      if (!state.user) {
+        nav.classList.add('hidden');
+        hdrAct.classList.add('hidden');
+        main.innerHTML = renderAuthView();
+        bindAuthEvents();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      if (!state.myProfile) {
+        nav.classList.add('hidden');
+        hdrAct.classList.add('hidden');
+        main.innerHTML = renderOnboardingView();
+        bindOnboardingEvents();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      nav.classList.remove('hidden');
+      hdrAct.classList.remove('hidden');
+      hdrAct.classList.add('flex');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const on = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('text-rose-600', on);
+        btn.classList.toggle('font-semibold', on);
+        btn.classList.toggle('text-slate-500', !on);
+      });
+
+      const inBadge = document.getElementById('nav-incoming-badge');
+      if (state.incomingPicks.length > 0) {
+        inBadge.textContent = state.incomingPicks.length;
+        inBadge.classList.remove('hidden');
+      } else {
+        inBadge.classList.add('hidden');
+      }
+
+      if (state.activeTab === 'match') {
+        main.innerHTML = renderMatchView();
+        bindMatchEvents();
+      } else if (state.activeTab === 'tracker') {
+        main.innerHTML = renderTrackerView();
+        bindTrackerEvents();
+      } else if (state.activeTab === 'chat') {
+        main.innerHTML = renderChatView();
+        bindChatEvents();
+      } else {
+        main.innerHTML = renderProfileView();
+        bindProfileEvents();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSetupGuide() {
+      return `
+        <div class="bg-white rounded-3xl p-6 border border-rose-100 shadow-sm animate-pop">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-3">
+            <i data-lucide="rocket" class="w-6 h-6"></i>
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-900 mb-1">最後一步：填入 Supabase 金鑰即可上線</h2>
+          <p class="text-xs text-slate-600 mb-4 leading-relaxed">偵測到 <code>config.js</code> 尚未填入資料庫連線資訊。請依照資料夾內的 <code>README.md</code> 完成以下 3 步：</p>
+          <ol class="space-y-2.5 text-xs text-slate-700 list-decimal list-inside bg-rose-50/50 p-4 rounded-2xl border border-rose-100">
+            <li>登入免費的 <strong>Supabase</strong> 建立專案，在 SQL Editor 執行 <code>supabase_schema.sql</code>。</li>
+            <li>從 Project Settings → API 複製 <strong>Project URL</strong> 與 <strong>anon key</strong>，貼進 <code>config.js</code>。</li>
+            <li>將整個資料夾拖曳到 <strong>Netlify Drop</strong> 或推上 <strong>Vercel</strong>，重新整理即可公開營運！</li>
+          </ol>
+        </div>
+      `;
+    }
+
+    function renderAuthView() {
+      const isLogin = state.authMode === 'login';
+      return `
+        <div class="max-w-md mx-auto bg-white rounded-3xl p-6 border border-rose-100 shadow-sm mt-4 animate-pop">
+          <div class="text-center mb-5">
+            <h2 class="text-xl font-extrabold text-slate-900">${isLogin ? '歡迎回到真緣圈' : '免費加入真緣圈'}</h2>
+            <p class="text-xs text-slate-500 mt-1">零愛心付費牆・72 小時活躍過濾・2 階段真誠配對</p>
+          </div>
+          <form id="auth-form" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">電子信箱</label>
+              <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-rose-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">密碼（至少 6 碼）</label>
+              <input id="auth-password" type="password" required minlength="6" placeholder="請輸入密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-rose-400 focus:outline-none" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-extrabold shadow-sm transition">
+              ${isLogin ? '登入開始圈選' : '註冊並建立個人檔案'}
+            </button>
+          </form>
+          <div class="mt-4 text-center">
+            <button id="btn-toggle-auth" type="button" class="text-xs font-bold text-rose-600 hover:underline">
+              ${isLogin ? '還沒有帳號？點此免費註冊' : '已經有帳號？點此登入'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindAuthEvents() {
+      document.getElementById('btn-toggle-auth').addEventListener('click', () => {
+        state.authMode = state.authMode === 'login' ? 'signup' : 'login';
+        render();
+      });
+      document.getElementById('auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const res = state.authMode === 'login'
+          ? await sb.auth.signInWithPassword({ email, password })
+          : await sb.auth.signUp({ email, password });
+        if (res.error) {
+          showToast(res.error.message, 'error');
+          return;
+        }
+        showToast(state.authMode === 'login' ? '登入成功！' : '註冊成功！請填寫個人檔案', 'success');
+        await loadUserAndData();
+      });
+    }
+
+    function renderOnboardingView() {
+      return `
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-rose-100 shadow-sm animate-pop">
+          <h2 class="text-lg font-extrabold text-slate-900 mb-1">建立你的真實交友檔案</h2>
+          <p class="text-xs text-slate-500 mb-4">填寫完整資訊能大幅提高 2 階段互圈成功率。</p>
+          <form id="onboard-form" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">暱稱</label>
+                <input id="ob-name" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="例如：小晴" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">性別</label>
+                <select id="ob-gender" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="female">女生</option>
+                  <option value="male">男生</option>
+                  <option value="other">其他</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">年齡</label>
+                <input id="ob-age" type="number" min="18" max="80" value="26" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">所在縣市</label>
+                <select id="ob-city" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  ${CITIES.map(c => `<option value="${c}" ${c === '高雄市' ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">職業</label>
+              <input id="ob-job" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="例如：設計師 / 工程師 / 咖啡師" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">自我介紹</label>
+              <textarea id="ob-bio" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="聊聊你的生活步調、興趣，或期待認識什麼樣的人"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">你的第 2 階段心動提問（對方圈你時會回答）</label>
+              <input id="ob-q" required value="週末下午如果突然空出三小時，你最想做什麼？" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-extrabold shadow-sm">
+              完成建立，開始免費圈選
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function bindOnboardingEvents() {
+      document.getElementById('onboard-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          id: state.user.id,
+          name: document.getElementById('ob-name').value.trim(),
+          gender: document.getElementById('ob-gender').value,
+          age: Number(document.getElementById('ob-age').value) || 26,
+          city: document.getElementById('ob-city').value,
+          job: document.getElementById('ob-job').value.trim(),
+          bio: document.getElementById('ob-bio').value.trim(),
+          soul_question: document.getElementById('ob-q').value.trim(),
+          interests: ['手沖咖啡', '看電影', '海邊散步'],
+          last_active_at: new Date().toISOString()
+        };
+        const { error } = await sb.from('profiles').upsert(payload);
+        if (error) {
+          showToast('建立失敗：' + error.message, 'error');
+          return;
+        }
+        showToast('個人檔案建立完成！', 'success');
+        await loadUserAndData();
+      });
+    }
+
+    // =========================================================
+    // TAB 1: MATCH
+    // =========================================================
+    function getPairs() {
+      const pairs = [];
+      for (let i = 0; i < state.pool.length; i += 2) {
+        if (state.pool[i + 1]) pairs.push([state.pool[i], state.pool[i + 1]]);
+        else pairs.push([state.pool[i]]);
+      }
+      return pairs;
+    }
+
+    function renderMatchView() {
+      const pairs = getPairs();
+      const stepper = `
+        <div class="bg-white rounded-2xl p-3.5 border border-rose-100 shadow-sm mb-4">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1.5">
+            <span>1. 雙人二選一 → 2. 心動快問答 → 免費開聊</span>
+            <span class="text-rose-600">免費雙選券：剩 ${state.freeDoublePicksLeft} 張</span>
+          </div>
+          <div class="text-[11px] text-slate-500">已過濾 72 小時未上線帳號・嚴格遵守篩選條件・防誤觸可返回</div>
+        </div>
+      `;
+
+      if (state.stage === 2 && state.shortlist.length > 0) {
+        const p = state.shortlist[state.stage2Index];
+        if (!p) {
+          return `${stepper}
+            <div class="bg-white rounded-3xl p-8 text-center border border-emerald-100 shadow-sm">
+              <h2 class="text-base font-extrabold text-slate-900 mb-1">本輪圈選與回答都已送出！</h2>
+              <p class="text-xs text-slate-500 mb-4">對方回圈後會立刻在「進度追蹤」通知並解鎖免費聊天。</p>
+              <button id="btn-reload-pool" type="button" class="px-5 py-2.5 rounded-full bg-rose-500 text-white text-xs font-bold">重新整理活躍對象</button>
+            </div>`;
+        }
+        return `${stepper}
+          <div class="bg-white rounded-3xl p-5 border border-rose-100 shadow-sm animate-pop">
+            <div class="text-xs font-bold text-rose-600 mb-3">第 2 階段（${state.stage2Index + 1}/${state.shortlist.length}）：回答對方的提問</div>
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-14 h-14 rounded-2xl overflow-hidden shrink-0">${avatarHtml(p)}</div>
+              <div>
+                <div class="font-extrabold text-slate-900">${esc(p.name)}，${p.age}</div>
+                <div class="text-xs text-slate-500">${esc(p.city)}・${esc(p.job)}・${formatActiveAgo(p.last_active_at)}</div>
+              </div>
+            </div>
+            <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-3.5 mb-4">
+              <div class="text-[11px] font-bold text-rose-600 mb-1">${esc(p.name)} 想問你：</div>
+              <div class="text-sm font-bold text-slate-900">「${esc(p.soul_question)}」</div>
+            </div>
+            <div class="flex gap-2">
+              <input id="s2-ans" type="text" placeholder="輸入真誠的回答..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-rose-400 focus:outline-none" />
+              <button id="btn-s2-send" type="button" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold">送出</button>
+            </div>
+          </div>`;
+      }
+
+      if (pairs.length === 0 || state.pairIndex >= pairs.length) {
+        return `${stepper}
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100 shadow-sm">
+            <h2 class="text-base font-extrabold text-slate-900 mb-1">目前條件下沒有更多新活躍對象</h2>
+            <p class="text-xs text-slate-500 mb-4">可放寬上方「嚴格篩選」，或邀請更多朋友一起加入真緣圈！</p>
+            <button id="btn-reload-pool" type="button" class="px-5 py-2.5 rounded-full bg-rose-500 text-white text-xs font-bold">重新載入名單</button>
+          </div>`;
+      }
+
+      const pair = pairs[state.pairIndex];
+      return `${stepper}
+        <div class="flex items-center justify-between mb-2 px-1 text-xs font-bold text-slate-700">
+          <span>第 ${state.pairIndex + 1} / ${pairs.length} 組對決</span>
+          ${state.shortlist.length > 0 ? `<button id="btn-go-s2" type="button" class="text-rose-600 hover:underline">直接進入第 2 階段（已選 ${state.shortlist.length}）→</button>` : ''}
+        </div>
+        <div class="grid ${pair.length === 1 ? 'grid-cols-1 max-w-sm mx-auto' : 'grid-cols-2'} gap-2.5 sm:gap-4 mb-4 animate-pop">
+          ${pair.map(p => {
+            const pend = state.pendingConfirmId === p.id;
+            return `
+              <div class="bg-white rounded-3xl border ${pend ? 'card-ring-selected border-rose-400' : 'border-slate-200/80'} shadow-sm overflow-hidden flex flex-col">
+                <div class="relative aspect-square overflow-hidden">
+                  ${avatarHtml(p)}
+                  <div class="absolute inset-x-0 top-0 p-2 flex justify-between bg-gradient-to-b from-black/45 to-transparent">
+                    <span class="px-2 py-0.5 rounded-full bg-black/55 text-white text-[10px] font-semibold">${formatActiveAgo(p.last_active_at)}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">契合 ${calcCompat(p)}%</span>
+                  </div>
+                  <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/75 to-transparent text-white">
+                    <div class="font-extrabold text-base flex items-center gap-1">${esc(p.name)} ${p.age} ${p.gps_verified ? '<span class="text-[10px] bg-emerald-500 px-1.5 py-0.5 rounded-full">GPS</span>' : ''}</div>
+                    <div class="text-[11px] opacity-90 truncate">${esc(p.city)}・${esc(p.job)}</div>
+                  </div>
+                </div>
+                <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap gap-1 mb-1.5">
+                      ${(p.interests || []).slice(0, 3).map(t => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-semibold">${esc(t)}</span>`).join('')}
+                    </div>
+                    <p class="text-[11px] text-slate-600 line-clamp-2">${esc(p.bio)}</p>
+                  </div>
+                  <button type="button" data-pick="${p.id}" class="btn-pick w-full py-2.5 rounded-xl ${pend ? 'bg-emerald-500' : 'bg-rose-500'} text-white text-xs font-extrabold">
+                    ${pend ? `再點確認圈選 ${esc(p.name)}` : `圈選 ${esc(p.name)}`}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 flex items-center justify-between gap-2">
+          <button id="btn-undo" type="button" ${state.history.length === 0 ? 'disabled' : ''} class="px-3 py-2 rounded-xl text-xs font-bold ${state.history.length === 0 ? 'bg-slate-50 text-slate-300' : 'bg-slate-100 text-slate-700'}">免費返回</button>
+          ${pair.length === 2 ? `<button id="btn-both" type="button" ${state.freeDoublePicksLeft <= 0 ? 'disabled' : ''} class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-extrabold ${state.freeDoublePicksLeft <= 0 ? 'bg-slate-100 text-slate-400' : 'bg-amber-500 text-white'}">免費兩位都圈</button>` : ''}
+          <button id="btn-skip" type="button" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">略過</button>
+        </div>
+      `;
+    }
+
+    function bindMatchEvents() {
+      const reload = document.getElementById('btn-reload-pool');
+      if (reload) reload.addEventListener('click', async () => { await loadPool(); render(); });
+
+      const goS2 = document.getElementById('btn-go-s2');
+      if (goS2) goS2.addEventListener('click', () => { state.stage = 2; state.stage2Index = 0; render(); });
+
+      document.querySelectorAll('.btn-pick').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.pick;
+          if (state.confirmBeforePick && state.pendingConfirmId !== id) {
+            state.pendingConfirmId = id;
+            showToast('防誤觸提示：請再點一次確認圈選', 'info');
+            render();
+            return;
+          }
+          const target = state.pool.find(x => x.id === id);
+          if (target) advancePair([target], false);
+        });
+      });
+
+      const undo = document.getElementById('btn-undo');
+      if (undo) undo.addEventListener('click', () => {
+        const prev = state.history.pop();
+        if (!prev) return;
+        state.pairIndex = prev.pairIndex;
+        if (prev.usedBoth) state.freeDoublePicksLeft += 1;
+        state.shortlist = state.shortlist.filter(x => !prev.ids.includes(x.id));
+        state.pendingConfirmId = null;
+        showToast('已免費返回上一組！', 'success');
+        render();
+      });
+
+      const both = document.getElementById('btn-both');
+      if (both) both.addEventListener('click', () => {
+        if (state.freeDoublePicksLeft <= 0) return;
+        const pair = getPairs()[state.pairIndex];
+        if (!pair || pair.length < 2) return;
+        state.freeDoublePicksLeft -= 1;
+        advancePair(pair, true);
+      });
+
+      const skip = document.getElementById('btn-skip');
+      if (skip) skip.addEventListener('click', () => advancePair([], false));
+
+      const s2Send = document.getElementById('btn-s2-send');
+      if (s2Send) {
+        s2Send.addEventListener('click', async () => {
+          const ans = document.getElementById('s2-ans').value.trim();
+          if (!ans) { showToast('請輸入回答喔！', 'error'); return; }
+          const target = state.shortlist[state.stage2Index];
+          const { data, error } = await sb.rpc('submit_stage2_pick', { p_target_id: target.id, p_answer: ans });
+          if (error) { showToast(error.message, 'error'); return; }
+          state.stage2Index += 1;
+          await Promise.all([loadTracker(), loadMatches()]);
+          if (data && data.matched) {
+            try { if (window.confetti) confetti({ particleCount: 70, spread: 65 }); } catch (e) {}
+            showToast(`恭喜與 ${target.name} 互圈成功！已免費開啟聊天室`, 'rose');
+            state.activeMatchId = data.match_id;
+            state.activeTab = 'chat';
+            await loadMessages(data.match_id);
+          } else {
+            showToast(`已送出給 ${target.name}，等待對方回圈`, 'success');
+          }
+          render();
+        });
+      }
+    }
+
+    function advancePair(chosen, usedBoth) {
+      state.history.push({ pairIndex: state.pairIndex, ids: chosen.map(x => x.id), usedBoth });
+      chosen.forEach(p => { if (!state.shortlist.some(x => x.id === p.id)) state.shortlist.push(p); });
+      state.pendingConfirmId = null;
+      state.pairIndex += 1;
+      if (state.pairIndex >= getPairs().length && state.shortlist.length > 0) {
+        state.stage = 2;
+        state.stage2Index = 0;
+      }
+      render();
+    }
+
+    // =========================================================
+    // TAB 2: TRACKER
+    // =========================================================
+    function renderTrackerView() {
+      return `
+        <div class="space-y-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">誰圈了我（立即回圈直接免費開聊）</h2>
+            <div class="mt-2 space-y-2.5">
+              ${state.incomingPicks.length === 0 ? `<div class="bg-white rounded-2xl p-5 text-xs text-slate-500 border border-slate-100">目前還沒有新的邀請，多完善個人檔案能吸引更多人圈你喔！</div>` : state.incomingPicks.map(pk => {
+                const p = pk.picker;
+                return `
+                  <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm">
+                    <div class="flex items-start gap-3">
+                      <div class="w-12 h-12 rounded-2xl overflow-hidden shrink-0">${avatarHtml(p)}</div>
+                      <div class="flex-1 min-w-0">
+                        <div class="font-extrabold text-sm text-slate-900">${esc(p.name)}，${p.age}・${esc(p.city)}</div>
+                        <div class="text-xs text-slate-600 mt-1 bg-rose-50/70 px-2.5 py-1.5 rounded-xl">對方回答：「${esc(pk.answer_text)}」</div>
+                        <div class="mt-2.5 flex gap-2">
+                          <button type="button" data-accept-id="${p.id}" class="btn-accept-pick px-3.5 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-bold">回圈並免費開聊</button>
+                          <button type="button" data-decline-id="${p.id}" class="btn-decline-pick px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">禮貌婉拒</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">我送出的圈選進度（透明不石沉大海）</h2>
+            <div class="mt-2 space-y-2.5">
+              ${state.sentPicks.length === 0 ? `<div class="bg-white rounded-2xl p-5 text-xs text-slate-500 border border-slate-100">尚未送出任何圈選。</div>` : state.sentPicks.map(pk => {
+                const p = pk.target;
+                const badge = pk.status === 'matched'
+                  ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">互圈成功</span>'
+                  : pk.status === 'closed'
+                  ? '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">已禮貌結案</span>'
+                  : '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">等待對方回應</span>';
+                return `
+                  <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl overflow-hidden shrink-0">${avatarHtml(p)}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-sm text-slate-900 truncate">${esc(p.name)}，${p.age}</span>
+                        ${badge}
+                      </div>
+                      <div class="text-[11px] text-slate-500 truncate mt-0.5">我的回答：${esc(pk.answer_text)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindTrackerEvents() {
+      document.querySelectorAll('.btn-accept-pick').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const { data, error } = await sb.rpc('submit_stage2_pick', { p_target_id: btn.dataset.acceptId, p_answer: '很高興認識你，我們一起聊天吧！' });
+          if (error) { showToast(error.message, 'error'); return; }
+          await Promise.all([loadTracker(), loadMatches()]);
+          if (data && data.match_id) {
+            state.activeMatchId = data.match_id;
+            await loadMessages(data.match_id);
+            state.activeTab = 'chat';
+          }
+          showToast('互圈成功！免費聊天室已開啟', 'success');
+          render();
+        });
+      });
+
+      document.querySelectorAll('.btn-decline-pick').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await sb.rpc('decline_incoming_pick', { p_picker_id: btn.dataset.declineId });
+          await loadTracker();
+          showToast('已禮貌結案，不浪費彼此時間', 'info');
+          render();
+        });
+      });
+    }
+
+    // =========================================================
+    // TAB 3: REALTIME FREE CHAT
+    // =========================================================
+    function renderChatView() {
+      if (state.matches.length === 0) {
+        return `<div class="bg-white rounded-3xl p-8 text-center border border-slate-100"><p class="text-sm font-bold text-slate-800 mb-1">尚未有互圈好友</p><p class="text-xs text-slate-500">完成 2 階段互圈後即可免費無限暢聊。</p></div>`;
+      }
+      const curMatch = state.matches.find(m => m.id === state.activeMatchId) || state.matches[0];
+      const partner = curMatch.partner;
+
+      return `
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+          ${state.matches.map(m => `
+            <button type="button" data-mid="${m.id}" class="btn-switch-match shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-xs font-bold ${m.id === curMatch.id ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-slate-700 border-slate-200'}">
+              <div class="w-6 h-6 rounded-full overflow-hidden">${avatarHtml(m.partner)}</div>
+              <span>${esc(m.partner.name)}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full overflow-hidden">${avatarHtml(partner)}</div>
+              <div>
+                <div class="text-sm font-extrabold text-slate-900">${esc(partner.name)}</div>
+                <div class="text-[11px] text-slate-500">${esc(partner.city)}・${formatActiveAgo(partner.last_active_at)}</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">全程免費暢聊</span>
+          </div>
+
+          <div id="chat-scroll" class="p-4 space-y-2.5 h-[360px] overflow-y-auto bg-[#FFFDFB]">
+            ${state.messages.map(m => {
+              if (m.msg_type === 'system') {
+                return `<div class="text-center"><span class="inline-block text-[11px] bg-slate-100 text-slate-500 px-3 py-1 rounded-full">${esc(m.content)}</span></div>`;
+              }
+              const mine = m.sender_id === state.user.id;
+              return `
+                <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm ${mine ? 'bg-rose-500 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">
+                    ${esc(m.content)}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="p-3 bg-white border-t border-slate-100 flex gap-2">
+            <input id="chat-input" type="text" placeholder="輸入訊息..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-rose-400 focus:outline-none" />
+            <button id="btn-send-msg" type="button" class="px-4 py-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold">發送</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindChatEvents() {
+      const box = document.getElementById('chat-scroll');
+      if (box) box.scrollTop = box.scrollHeight;
+
+      document.querySelectorAll('.btn-switch-match').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          state.activeMatchId = btn.dataset.mid;
+          await loadMessages(state.activeMatchId);
+          render();
+        });
+      });
+
+      const doSend = async () => {
+        const input = document.getElementById('chat-input');
+        const txt = input.value.trim();
+        if (!txt || !state.activeMatchId) return;
+        input.value = '';
+        const { error } = await sb.from('messages').insert({
+          match_id: state.activeMatchId,
+          sender_id: state.user.id,
+          msg_type: 'text',
+          content: txt
+        });
+        if (error) showToast(error.message, 'error');
+      };
+
+      const sendBtn = document.getElementById('btn-send-msg');
+      const input = document.getElementById('chat-input');
+      if (sendBtn && input) {
+        sendBtn.addEventListener('click', doSend);
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') doSend(); });
+      }
+    }
+
+    // =========================================================
+    // TAB 4: PROFILE + GPS VERIFY + AVATAR STORAGE
+    // =========================================================
+    function renderProfileView() {
+      const p = state.myProfile;
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900">我的公開檔案</h2>
+              <button id="btn-logout" type="button" class="text-xs font-bold text-slate-500 hover:text-rose-600">登出</button>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl overflow-hidden border border-rose-200 shrink-0">${avatarHtml(p)}</div>
+              <div class="space-y-1.5">
+                <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">
+                  <span>上傳真實頭像</span>
+                  <input id="avatar-file" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="btn-verify-gps" type="button" class="block px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                  ${p.gps_verified ? '✓ 已完成 GPS 真實定位驗證' : '點此進行 GPS 地區驗證'}
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <input id="ep-name" value="${esc(p.name)}" placeholder="暱稱" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input id="ep-age" type="number" value="${p.age}" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <select id="ep-city" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                ${CITIES.map(c => `<option value="${c}" ${p.city === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+              <input id="ep-job" value="${esc(p.job)}" placeholder="職業" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+
+            <textarea id="ep-bio" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">${esc(p.bio)}</textarea>
+            <input id="ep-q" value="${esc(p.soul_question)}" placeholder="第 2 階段心動提問" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+
+            <div class="flex flex-wrap gap-1.5">
+              ${ALL_INTERESTS.map(t => {
+                const on = (p.interests || []).includes(t);
+                return `<button type="button" data-tag="${esc(t)}" class="btn-tag px-2.5 py-1 rounded-full text-xs font-semibold ${on ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600'}">${esc(t)}</button>`;
+              }).join('')}
+            </div>
+
+            <button id="btn-save-ep" type="button" class="w-full py-2.5 rounded-xl bg-rose-500 text-white text-sm font-extrabold">儲存變更</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindProfileEvents() {
+      document.getElementById('btn-logout').addEventListener('click', async () => {
+        await sb.auth.signOut();
+        state.user = null;
+        state.myProfile = null;
+        render();
+      });
+
+      document.getElementById('avatar-file').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+        const path = `${state.user.id}/avatar.${ext}`;
+        const { error: upErr } = await sb.storage.from('avatars').upload(path, file, { upsert: true });
+        if (upErr) { showToast('上傳失敗：' + upErr.message, 'error'); return; }
+        const { data: pub } = sb.storage.from('avatars').getPublicUrl(path);
+        const url = pub.publicUrl + '?t=' + Date.now();
+        await sb.from('profiles').update({ avatar_url: url }).eq('id', state.user.id);
+        state.myProfile.avatar_url = url;
+        showToast('頭像已上傳並更新！', 'success');
+        render();
+      });
+
+      document.getElementById('btn-verify-gps').addEventListener('click', () => {
+        if (!navigator.geolocation) { showToast('此瀏覽器不支援 GPS 定位', 'error'); return; }
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          await sb.from('profiles').update({ lat: latitude, lng: longitude, gps_verified: true }).eq('id', state.user.id);
+          state.myProfile.gps_verified = true;
+          showToast('GPS 真實定位驗證成功！', 'success');
+          render();
+        }, () => showToast('請允許瀏覽器存取位置權限以完成驗證', 'error'));
+      });
+
+      document.querySelectorAll('.btn-tag').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.tag;
+          const cur = state.myProfile.interests || [];
+          state.myProfile.interests = cur.includes(t) ? cur.filter(x => x !== t) : [...cur, t];
+          render();
+        });
+      });
+
+      document.getElementById('btn-save-ep').addEventListener('click', async () => {
+        const upd = {
+          name: document.getElementById('ep-name').value.trim(),
+          age: Number(document.getElementById('ep-age').value) || 26,
+          city: document.getElementById('ep-city').value,
+          job: document.getElementById('ep-job').value.trim(),
+          bio: document.getElementById('ep-bio').value.trim(),
+          soul_question: document.getElementById('ep-q').value.trim(),
+          interests: state.myProfile.interests || [],
+          last_active_at: new Date().toISOString()
+        };
+        const { error } = await sb.from('profiles').update(upd).eq('id', state.user.id);
+        if (error) { showToast(error.message, 'error'); return; }
+        state.myProfile = { ...state.myProfile, ...upd };
+        showToast('檔案已更新！', 'success');
+        render();
+      });
+    }
+
+    // Filter Modal
+    document.getElementById('btn-open-filter').addEventListener('click', () => {
+      const f = state.filters;
+      openModal(`
+        <div class="p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">嚴格條件篩選</h3>
+            <button id="fm-close" type="button" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <select id="fm-gender" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="all" ${f.gender === 'all' ? 'selected' : ''}>性別：不限</option>
+            <option value="female" ${f.gender === 'female' ? 'selected' : ''}>只看女生</option>
+            <option value="male" ${f.gender === 'male' ? 'selected' : ''}>只看男生</option>
+          </select>
+          <select id="fm-city" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="all" ${f.city === 'all' ? 'selected' : ''}>縣市：全部</option>
+            ${CITIES.map(c => `<option value="${c}" ${f.city === c ? 'selected' : ''}>僅限 ${c}</option>`).join('')}
+          </select>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="fm-min" type="number" value="${f.minAge}" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="最低年齡" />
+            <input id="fm-max" type="number" value="${f.maxAge}" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="最高年齡" />
+          </div>
+          <label class="flex items-center justify-between text-xs font-bold text-slate-700">
+            <span>只看 72 小時內活躍用戶</span>
+            <input id="fm-act" type="checkbox" ${f.active72hOnly ? 'checked' : ''} class="w-5 h-5 accent-rose-500" />
+          </label>
+          <label class="flex items-center justify-between text-xs font-bold text-slate-700">
+            <span>只看 GPS 定位驗證用戶</span>
+            <input id="fm-gps" type="checkbox" ${f.gpsOnly ? 'checked' : ''} class="w-5 h-5 accent-rose-500" />
+          </label>
+          <button id="fm-apply" type="button" class="w-full py-2.5 rounded-xl bg-rose-500 text-white text-sm font-extrabold">套用篩選</button>
+        </div>
+      `);
+      document.getElementById('fm-close').addEventListener('click', closeModal);
+      document.getElementById('fm-apply').addEventListener('click', async () => {
+        state.filters = {
+          gender: document.getElementById('fm-gender').value,
+          city: document.getElementById('fm-city').value,
+          minAge: Math.max(18, Number(document.getElementById('fm-min').value) || 20),
+          maxAge: Math.max(18, Number(document.getElementById('fm-max').value) || 45),
+          active72hOnly: document.getElementById('fm-act').checked,
+          gpsOnly: document.getElementById('fm-gps').checked
+        };
+        closeModal();
+        await loadPool();
+        showToast('已套用嚴格篩選！', 'success');
+        render();
+      });
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        state.activeTab = btn.dataset.tab;
+        if (state.activeTab === 'tracker') await loadTracker();
+        if (state.activeTab === 'chat') await loadMatches();
+        render();
+      });
+    });
+
+    // Init
+    if (isConfigured) {
+      loadUserAndData();
+      setInterval(touchHeartbeat, 120000);
+    } else {
+      render();
+    }
+  </script>
+</body>
+</html>
